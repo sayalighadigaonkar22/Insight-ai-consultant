@@ -33,6 +33,13 @@ const App: React.FC = () => {
     activeView: 'dashboard'
   });
 
+  const SAMPLE_SCENARIOS = {
+    [Context.BUSINESS]: "I have 3 business ideas, a limited budget of $5000, and a full-time job. I need a path to transition into full-time entrepreneurship without risking my financial stability.",
+    [Context.CAREER]: "I've been a mid-level manager for 5 years. I want to transition into a VP of Strategy role in a top-tier tech firm, but I lack direct experience in multi-national operations.",
+    [Context.PERSONAL]: "I need to consolidate $50k in debt, optimize my monthly administrative paperwork, and setup a trust for my children's education. Give me an administrative roadmap.",
+    [Context.GENERAL]: "I'm feeling overwhelmed by 'complexity bloat' in my daily life. I have too many digital subscriptions, a cluttered schedule, and low productivity. I need a radical optimization strategy."
+  };
+
   useEffect(() => {
     const saved = localStorage.getItem('insight_history');
     if (saved) {
@@ -66,6 +73,9 @@ const App: React.FC = () => {
         isLoading: false,
         history: [newHistoryItem, ...prev.history].slice(0, 50)
       }));
+      setTimeout(() => {
+        document.getElementById('result-brief')?.scrollIntoView({ behavior: 'smooth' });
+      }, 100);
     } catch (err) {
       setState(prev => ({ ...prev, isLoading: false, error: err instanceof Error ? err.message : 'Analysis failed.' }));
     }
@@ -77,7 +87,10 @@ const App: React.FC = () => {
     setSidebarOpen(false);
   };
 
-  // --- View Render Functions ---
+  const loadScenario = (ctx: Context) => {
+    setSelectedContext(ctx);
+    setInput(SAMPLE_SCENARIOS[ctx]);
+  };
 
   const renderDashboard = () => {
     const counts = state.history.reduce((acc, item) => {
@@ -86,86 +99,129 @@ const App: React.FC = () => {
     }, {} as Record<string, number>);
 
     return (
-      <div className="space-y-8 animate-in fade-in duration-500">
+      <div className="space-y-8 animate-in fade-in duration-500 pb-20">
         <div className="border-b border-slate-200 pb-6">
           <h2 className="text-3xl font-black text-slate-900 tracking-tight">System Overview</h2>
-          <p className="text-slate-500 mt-1 italic">Real-time matrix of your administrative and strategic landscape.</p>
+          <p className="text-slate-500 mt-1 italic">Real-time status of your global intelligence command center.</p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+        {/* Top Metric Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {Object.values(Context).map((ctx) => (
-            <div key={ctx} className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex flex-col items-center text-center transition-transform hover:-translate-y-1">
-              <div className="w-12 h-12 rounded-2xl bg-purple-50 flex items-center justify-center text-purple-900 mb-4 text-xl">
+            <div key={ctx} className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex flex-col items-center text-center transition-all hover:border-purple-300 hover:shadow-md">
+              <div className="w-12 h-12 rounded-2xl bg-slate-50 flex items-center justify-center text-purple-900 mb-4 text-xl border border-slate-100">
                 {ctx.includes('Personal') && '📄'}
                 {ctx.includes('Career') && '🎓'}
                 {ctx.includes('Business') && '💼'}
                 {ctx.includes('General') && '🌐'}
               </div>
-              <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 h-8 flex items-center">{ctx}</h3>
+              <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 h-8 flex items-center leading-tight">{ctx}</h3>
               <span className="text-3xl font-black text-slate-900">{counts[ctx] || 0}</span>
-              <p className="text-[10px] font-bold text-slate-400 uppercase mt-1">Briefings</p>
+              <div className="mt-2 flex items-center space-x-1.5">
+                <div className="w-1.5 h-1.5 rounded-full bg-emerald-500"></div>
+                <span className="text-[9px] font-bold text-slate-400 uppercase">Synchronized</span>
+              </div>
             </div>
           ))}
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="relative h-80 rounded-[2.5rem] overflow-hidden shadow-2xl group">
+        <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+          {/* Main Hero Control */}
+          <div className="xl:col-span-2 relative h-96 rounded-[2.5rem] overflow-hidden shadow-2xl group border-4 border-white">
             <img 
               src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&q=80&w=1200" 
-              className="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000"
+              className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-[10s]"
               alt="Professional Workspace"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-purple-900/90 to-black/40 p-10 flex flex-col justify-end">
-              <h3 className="text-purple-300 font-bold uppercase tracking-widest text-[10px] mb-4">Active Operations</h3>
-              <p className="text-2xl text-white font-medium mb-8 leading-tight max-w-sm">Identify friction zones and optimize your administrative velocity.</p>
+            <div className="absolute inset-0 bg-gradient-to-r from-slate-900/90 via-slate-900/40 to-transparent p-12 flex flex-col justify-end">
+              <div className="mb-6 flex items-center space-x-3">
+                 <span className="px-3 py-1 bg-white/10 backdrop-blur-md rounded-full text-[9px] font-black text-white uppercase tracking-widest border border-white/20">Operational Velocity: 98%</span>
+              </div>
+              <h3 className="text-purple-400 font-bold uppercase tracking-[0.3em] text-[10px] mb-4">Central Processing Unit</h3>
+              <p className="text-3xl text-white font-medium mb-8 leading-tight max-w-md serif">Turn raw life complexity into actionable executive intelligence.</p>
               <button 
                 onClick={() => changeView('strategy')}
-                className="w-fit px-8 py-4 bg-white text-purple-900 rounded-xl font-bold uppercase tracking-widest text-xs hover:bg-purple-50 transition-all shadow-lg"
+                className="w-fit px-10 py-5 bg-white text-slate-900 rounded-2xl font-black uppercase tracking-widest text-[10px] hover:bg-purple-900 hover:text-white transition-all shadow-xl active:scale-95"
               >
-                Initiate Consultation
+                Launch Analysis Protocol
               </button>
             </div>
           </div>
 
-          <div className="bg-white p-10 rounded-[2.5rem] border border-slate-200 shadow-sm flex flex-col justify-center">
-            <h3 className="text-slate-400 font-bold uppercase tracking-widest text-[10px] mb-4">Archive Status</h3>
-            <div className="flex items-baseline space-x-3 mb-6">
-              <span className="text-6xl font-black text-slate-900 tracking-tighter">{state.history.length}</span>
-              <span className="text-slate-400 text-sm font-semibold uppercase">Intelligence Records</span>
+          {/* Side Status Stack */}
+          <div className="space-y-6">
+            <div className="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm flex flex-col justify-center">
+              <h3 className="text-slate-400 font-bold uppercase tracking-widest text-[10px] mb-6">Archive Density</h3>
+              <div className="flex items-baseline space-x-3 mb-4">
+                <span className="text-6xl font-black text-slate-900 tracking-tighter">{state.history.length}</span>
+                <span className="text-slate-400 text-sm font-semibold uppercase">Briefs</span>
+              </div>
+              <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden mb-2">
+                 <div className="bg-purple-600 h-full transition-all duration-1000" style={{ width: `${Math.min((state.history.length / 20) * 100, 100)}%` }}></div>
+              </div>
+              <p className="text-[10px] font-bold text-slate-400 uppercase">System Capacity: Optimal</p>
             </div>
-            <div className="w-full bg-slate-100 h-3 rounded-full overflow-hidden">
-               <div className="bg-purple-600 h-full transition-all duration-1000" style={{ width: `${Math.min((state.history.length / 15) * 100, 100)}%` }}></div>
+
+            <div className="bg-slate-900 p-8 rounded-[2.5rem] shadow-xl text-white relative overflow-hidden group">
+              <div className="absolute top-0 right-0 w-32 h-32 bg-purple-500/20 rounded-full blur-3xl -mr-16 -mt-16"></div>
+              <h3 className="text-purple-400 font-bold uppercase tracking-widest text-[10px] mb-4">Matrix Health</h3>
+              <div className="space-y-4">
+                 <div className="flex justify-between items-center">
+                   <span className="text-xs font-medium text-slate-400">Response Latency</span>
+                   <span className="text-xs font-bold text-emerald-400">240ms</span>
+                 </div>
+                 <div className="flex justify-between items-center">
+                   <span className="text-xs font-medium text-slate-400">Context Window</span>
+                   <span className="text-xs font-bold">128k</span>
+                 </div>
+                 <div className="flex justify-between items-center">
+                   <span className="text-xs font-medium text-slate-400">Gemini Nodes</span>
+                   <span className="text-xs font-bold text-purple-400">Active</span>
+                 </div>
+              </div>
+              <div className="mt-6 pt-6 border-t border-white/10">
+                 <div className="flex items-center space-x-2">
+                   <div className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></div>
+                   <span className="text-[10px] font-black uppercase tracking-widest text-emerald-400">All Systems Nominal</span>
+                 </div>
+              </div>
             </div>
           </div>
         </div>
 
         <section>
-          <div className="flex items-center justify-between mb-6">
-            <h3 className="text-xl font-bold text-slate-900">Recent Records</h3>
-            <button onClick={() => changeView('history')} className="text-xs font-bold text-purple-900 uppercase tracking-widest hover:underline">View All</button>
+          <div className="flex items-center justify-between mb-8">
+            <h3 className="text-xl font-bold text-slate-900">Recent Intelligence Records</h3>
+            <button onClick={() => changeView('history')} className="text-xs font-black text-purple-900 uppercase tracking-widest hover:bg-purple-50 px-4 py-2 rounded-lg transition-all">View Archive</button>
           </div>
           <div className="grid grid-cols-1 gap-4">
             {state.history.slice(0, 3).map(item => (
               <div 
                 key={item.id}
                 onClick={() => selectHistoryItem(item)}
-                className="flex items-center justify-between p-6 bg-white border border-slate-200 rounded-2xl hover:border-purple-400 hover:shadow-md transition-all cursor-pointer group"
+                className="flex items-center justify-between p-6 bg-white border border-slate-200 rounded-3xl hover:border-purple-400 hover:shadow-lg transition-all cursor-pointer group"
               >
-                <div className="flex items-center space-x-5">
-                  <div className="w-12 h-12 rounded-xl bg-slate-50 flex items-center justify-center text-purple-900 group-hover:bg-purple-900 group-hover:text-white transition-all">
-                    <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                <div className="flex items-center space-x-6">
+                  <div className="w-14 h-14 rounded-2xl bg-slate-50 flex items-center justify-center text-purple-900 group-hover:bg-purple-900 group-hover:text-white transition-all shadow-inner">
+                    <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
                   </div>
                   <div>
-                    <h4 className="font-bold text-slate-800 truncate max-w-xs md:max-w-md">{item.input}</h4>
-                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">{new Date(item.timestamp).toLocaleDateString()} • {item.result.category}</p>
+                    <h4 className="font-bold text-slate-900 truncate max-w-xs md:max-w-xl group-hover:text-purple-900 transition-colors">{item.input}</h4>
+                    <div className="flex items-center space-x-3 mt-1.5">
+                      <span className="text-[9px] font-black text-purple-700 uppercase bg-purple-50 px-2 py-0.5 rounded-md border border-purple-100">{item.result.category}</span>
+                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{new Date(item.timestamp).toLocaleDateString()}</span>
+                    </div>
                   </div>
                 </div>
-                <svg className="w-5 h-5 text-slate-300 group-hover:text-purple-600 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" /></svg>
+                <div className="w-10 h-10 rounded-full flex items-center justify-center text-slate-300 group-hover:text-purple-900 group-hover:bg-purple-50 transition-all">
+                  <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" /></svg>
+                </div>
               </div>
             ))}
             {state.history.length === 0 && (
-              <div className="py-20 text-center text-slate-400 border-2 border-dashed border-slate-200 rounded-[3rem]">
-                No recent records found in the Global Matrix.
+              <div className="py-24 text-center text-slate-400 border-2 border-dashed border-slate-200 rounded-[3rem] bg-slate-50/50">
+                <p className="font-medium">No intelligence records found in the Global Matrix.</p>
+                <button onClick={() => changeView('strategy')} className="mt-4 text-xs font-black text-purple-900 uppercase tracking-widest hover:underline">Start First Consultation</button>
               </div>
             )}
           </div>
@@ -175,18 +231,34 @@ const App: React.FC = () => {
   };
 
   const renderStrategy = () => (
-    <div className="space-y-10 animate-in fade-in duration-500">
+    <div className="space-y-10 animate-in fade-in duration-500 pb-20">
       <div className="bg-white rounded-[2.5rem] border border-slate-200 shadow-sm overflow-hidden">
         <div className="p-8 md:p-12">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-10">
-            <Dropdown 
-              label="Functional Domain Hint" 
-              options={Object.values(Context)} 
-              selected={selectedContext} 
-              onSelect={setSelectedContext} 
-            />
-            <div className="flex items-end">
-              <LanguageSelector current={state.language} onSelect={(l) => setState(p => ({ ...p, language: l }))} />
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 mb-10">
+            <div className="flex flex-wrap gap-4">
+              <Dropdown 
+                label="Functional Domain Hint" 
+                options={Object.values(Context)} 
+                selected={selectedContext} 
+                onSelect={setSelectedContext} 
+              />
+              <div className="flex items-end">
+                <LanguageSelector current={state.language} onSelect={(l) => setState(p => ({ ...p, language: l }))} />
+              </div>
+            </div>
+            <div className="flex flex-col items-start lg:items-end">
+               <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Demo Scenarios</span>
+               <div className="flex flex-wrap gap-2">
+                 {Object.values(Context).map(ctx => (
+                   <button 
+                    key={ctx} 
+                    onClick={() => loadScenario(ctx)}
+                    className="px-3 py-1.5 bg-slate-100 hover:bg-purple-900 hover:text-white rounded-lg text-[9px] font-black uppercase tracking-widest transition-all"
+                   >
+                     {ctx.split(' / ')[0]}
+                   </button>
+                 ))}
+               </div>
             </div>
           </div>
           
@@ -194,7 +266,7 @@ const App: React.FC = () => {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Describe your current situation or strategic requirement..."
-            className="w-full h-56 p-8 text-lg text-slate-800 bg-slate-50 rounded-3xl border border-slate-200 focus:ring-4 focus:ring-purple-100 focus:border-purple-500 transition-all outline-none resize-none placeholder:text-slate-300 leading-relaxed"
+            className="w-full h-56 p-8 text-lg text-slate-800 bg-slate-50 rounded-3xl border border-slate-200 focus:ring-4 focus:ring-purple-100 focus:border-purple-500 transition-all outline-none resize-none placeholder:text-slate-300 leading-relaxed shadow-inner"
           />
 
           <div className="mt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
@@ -205,14 +277,17 @@ const App: React.FC = () => {
             <button
               onClick={handleConsult}
               disabled={state.isLoading || !input.trim()}
-              className={`flex items-center justify-center space-x-3 px-12 py-5 rounded-2xl font-bold uppercase tracking-widest text-xs transition-all ${
+              className={`flex items-center justify-center space-x-3 px-12 py-5 rounded-2xl font-bold uppercase tracking-widest text-xs transition-all shadow-xl ${
                 state.isLoading || !input.trim()
                   ? 'bg-slate-100 text-slate-300 cursor-not-allowed'
-                  : 'bg-purple-900 text-white hover:bg-black shadow-xl shadow-purple-100'
+                  : 'bg-purple-900 text-white hover:bg-black shadow-purple-200 hover:-translate-y-1 active:translate-y-0'
               }`}
             >
               {state.isLoading ? (
-                <><svg className="animate-spin h-4 w-4" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg><span>Processing...</span></>
+                <div className="flex items-center space-x-3">
+                   <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                   <span>Synthesizing Strategy...</span>
+                </div>
               ) : (
                 <><span>Process Insight</span><svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 5l7 7-7 7" /></svg></>
               )}
@@ -221,14 +296,13 @@ const App: React.FC = () => {
         </div>
       </div>
 
-      {state.result && (
+      {state.result && !state.isLoading && (
         <div id="result-brief" className="space-y-10 animate-in fade-in slide-in-from-bottom-12 duration-700">
-          {/* Visual Strategic Visualization */}
           {state.result.visualData && (
-            <div className="w-full h-80 md:h-96 rounded-[3rem] overflow-hidden shadow-2xl relative border-8 border-white">
+            <div className="w-full h-80 md:h-96 rounded-[3rem] overflow-hidden shadow-2xl relative border-8 border-white group">
               <img 
                 src={state.result.visualData} 
-                className="w-full h-full object-cover" 
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-[20s] ease-linear" 
                 alt="AI Generated Strategic Concept"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-12">
@@ -241,17 +315,18 @@ const App: React.FC = () => {
           )}
 
           <div className="bg-slate-900 p-10 rounded-[3rem] text-white flex flex-col md:flex-row md:items-center justify-between gap-8 shadow-2xl relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-64 h-64 bg-purple-600/20 rounded-full blur-[100px] -mr-32 -mt-32"></div>
             <div className="z-10">
               <div className="flex items-center space-x-3 mb-2">
                 <span className="px-3 py-1 bg-purple-600 rounded-full text-[10px] font-black uppercase tracking-widest">Identified Domain</span>
-                <span className="text-purple-300 text-sm font-bold">{state.result.category}</span>
+                <span className="text-purple-300 text-sm font-bold uppercase tracking-tight">{state.result.category}</span>
               </div>
               <h3 className="serif text-4xl">Strategic Briefing</h3>
               <p className="text-slate-400 text-sm font-medium mt-2 max-w-xl">Comprehensive analytical response generated via the Global Matrix framework.</p>
             </div>
             <div className="flex gap-4 z-10">
-              <button onClick={() => window.print()} className="flex items-center space-x-3 px-8 py-4 bg-white/10 hover:bg-white/20 rounded-2xl text-xs font-bold uppercase transition-all border border-white/10 backdrop-blur-md">
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+              <button onClick={() => window.print()} className="flex items-center space-x-3 px-8 py-4 bg-white/10 hover:bg-white/20 rounded-2xl text-xs font-bold uppercase transition-all border border-white/10 backdrop-blur-md group">
+                <svg className="w-4 h-4 group-hover:translate-y-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
                 <span>Export Brief</span>
               </button>
             </div>
@@ -342,7 +417,7 @@ const App: React.FC = () => {
   );
 
   const renderHistory = () => (
-    <div className="space-y-8 animate-in fade-in duration-500">
+    <div className="space-y-8 animate-in fade-in duration-500 pb-20">
       <div className="border-b border-slate-200 pb-6 flex items-end justify-between">
         <div>
           <h2 className="text-3xl font-black text-slate-900 tracking-tight">Intelligence Vault</h2>
@@ -399,7 +474,7 @@ const App: React.FC = () => {
   );
 
   const renderResources = () => (
-    <div className="space-y-12 animate-in fade-in duration-500">
+    <div className="space-y-12 animate-in fade-in duration-500 pb-20">
       <div className="border-b border-slate-200 pb-6">
         <h2 className="text-3xl font-black text-slate-900 tracking-tight">Global Matrix Node</h2>
         <p className="text-slate-500 mt-1 italic">World-class knowledge repositories curated for executive optimization.</p>
@@ -472,7 +547,6 @@ const App: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans selection:bg-purple-100 selection:text-purple-900">
-      {/* Fixed Top Header */}
       <header className="fixed top-0 left-0 right-0 h-16 bg-white border-b border-slate-200 flex items-center justify-between px-6 z-[60] shadow-sm">
         <div className="flex items-center space-x-3">
           <button 
@@ -489,6 +563,12 @@ const App: React.FC = () => {
             </div>
             <span className="text-xl font-black tracking-tighter text-slate-900">InsightAI</span>
           </div>
+          <div className="hidden md:flex items-center ml-4">
+            <div className="flex items-center space-x-2 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-100 group">
+              <div className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse group-hover:scale-125 transition-transform"></div>
+              <span className="text-[10px] font-black text-emerald-700 uppercase tracking-widest">Golden Prompt: Active</span>
+            </div>
+          </div>
         </div>
         <div className="hidden sm:flex items-center space-x-4">
           <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Global Matrix v5.0</p>
@@ -497,7 +577,6 @@ const App: React.FC = () => {
         </div>
       </header>
 
-      {/* Main Layout Container */}
       <div className="flex flex-1 pt-16">
         {sidebarOpen && (
           <div 
@@ -541,8 +620,8 @@ const App: React.FC = () => {
           </div>
 
           <div className="mt-12 pt-12 border-t border-slate-100 space-y-6">
-             <div className="bg-purple-50 p-6 rounded-3xl border border-purple-100 relative overflow-hidden">
-               <div className="absolute top-0 right-0 p-2 opacity-10">
+             <div className="bg-purple-50 p-6 rounded-3xl border border-purple-100 relative overflow-hidden group">
+               <div className="absolute top-0 right-0 p-2 opacity-10 group-hover:opacity-20 transition-opacity">
                  <svg className="w-12 h-12 text-purple-900" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" /></svg>
                </div>
                <p className="text-[10px] font-black text-purple-400 uppercase tracking-widest mb-1">Matrix Connection</p>
@@ -553,8 +632,8 @@ const App: React.FC = () => {
              </div>
           </div>
 
-          <div className="mt-8 flex items-center space-x-4 px-3 py-4 bg-slate-50 rounded-3xl border border-slate-100 group">
-             <div className="w-12 h-12 rounded-2xl overflow-hidden shadow-xl transform group-hover:rotate-12 transition-transform duration-500 border-2 border-purple-900">
+          <div className="mt-8 flex items-center space-x-4 px-3 py-4 bg-slate-50 rounded-3xl border border-slate-100 group hover:border-purple-200 transition-all">
+             <div className="w-12 h-12 rounded-2xl overflow-hidden shadow-xl transform group-hover:rotate-6 transition-transform duration-500 border-2 border-purple-900">
                <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=100" alt="Sayali" className="w-full h-full object-cover" />
              </div>
              <div>
