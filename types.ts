@@ -22,6 +22,7 @@ export interface Step {
 
 export interface AnalysisResult {
   category: Context;
+  visualData?: string; // Base64 image data from Gemini
   understand: {
     summary: string;
     criticalPoints: string[];

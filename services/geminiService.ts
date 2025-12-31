@@ -5,7 +5,8 @@ import { AnalysisResult, Language } from "../types";
 export const analyzeInput = async (input: string, language: Language, categoryHint?: string): Promise<AnalysisResult> => {
   const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
   
-  const response = await ai.models.generateContent({
+  // 1. Generate Structured Intelligence
+  const textResponse = await ai.models.generateContent({
     model: 'gemini-3-pro-preview',
     contents: `Analyze the following input in ${language}. 
     
@@ -69,8 +70,42 @@ export const analyzeInput = async (input: string, language: Language, categoryHi
     }
   });
 
-  const text = response.text;
-  if (!text) throw new Error("No response from InsightAI");
+  const text = textResponse.text;
+  if (!text) throw new Error("No response from InsightAI Intelligence engine.");
   
-  return JSON.parse(text) as AnalysisResult;
+  const result = JSON.parse(text) as AnalysisResult;
+
+  // 2. Generate Strategic Visualization using gemini-2.5-flash-image
+  try {
+    const imageResponse = await ai.models.generateContent({
+      model: 'gemini-2.5-flash-image',
+      contents: {
+        parts: [
+          {
+            text: `Create a professional, high-end conceptual 3D abstract visualization of the following strategic situation. 
+            Style: Corporate minimalist, sleek glass textures, sophisticated lighting, wide aspect ratio. 
+            Theme: ${result.category} - ${result.understand.summary}. 
+            Avoid text in image. Focus on metaphors like bridges, light, data flows, or architectural structures.`
+          }
+        ]
+      },
+      config: {
+        imageConfig: {
+          aspectRatio: "16:9"
+        }
+      }
+    });
+
+    for (const part of imageResponse.candidates[0].content.parts) {
+      if (part.inlineData) {
+        result.visualData = `data:image/png;base64,${part.inlineData.data}`;
+        break;
+      }
+    }
+  } catch (imgError) {
+    console.warn("Visual generation skipped:", imgError);
+    // Continue without image if it fails
+  }
+  
+  return result;
 };

@@ -78,7 +78,6 @@ const App: React.FC = () => {
   };
 
   // --- View Render Functions ---
-  // Using functions instead of components declared inside App to maintain focus/state stability.
 
   const renderDashboard = () => {
     const counts = state.history.reduce((acc, item) => {
@@ -95,8 +94,8 @@ const App: React.FC = () => {
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
           {Object.values(Context).map((ctx) => (
-            <div key={ctx} className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex flex-col items-center text-center">
-              <div className="w-12 h-12 rounded-2xl bg-purple-50 flex items-center justify-center text-purple-900 mb-4">
+            <div key={ctx} className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex flex-col items-center text-center transition-transform hover:-translate-y-1">
+              <div className="w-12 h-12 rounded-2xl bg-purple-50 flex items-center justify-center text-purple-900 mb-4 text-xl">
                 {ctx.includes('Personal') && '📄'}
                 {ctx.includes('Career') && '🎓'}
                 {ctx.includes('Business') && '💼'}
@@ -110,23 +109,29 @@ const App: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="bg-purple-900 p-10 rounded-[2.5rem] text-white shadow-xl relative overflow-hidden group">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -mr-20 -mt-20 group-hover:scale-110 transition-transform duration-700"></div>
-            <h3 className="text-purple-300 font-bold uppercase tracking-widest text-[10px] mb-4">Active Operations</h3>
-            <p className="text-2xl font-medium mb-8 leading-tight">Identify friction zones and optimize your administrative velocity.</p>
-            <button 
-              onClick={() => changeView('strategy')}
-              className="px-8 py-4 bg-white text-purple-900 rounded-xl font-bold uppercase tracking-widest text-xs hover:bg-purple-50 transition-all shadow-lg"
-            >
-              Initiate Consultation
-            </button>
+          <div className="relative h-80 rounded-[2.5rem] overflow-hidden shadow-2xl group">
+            <img 
+              src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&q=80&w=1200" 
+              className="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000"
+              alt="Professional Workspace"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-purple-900/90 to-black/40 p-10 flex flex-col justify-end">
+              <h3 className="text-purple-300 font-bold uppercase tracking-widest text-[10px] mb-4">Active Operations</h3>
+              <p className="text-2xl text-white font-medium mb-8 leading-tight max-w-sm">Identify friction zones and optimize your administrative velocity.</p>
+              <button 
+                onClick={() => changeView('strategy')}
+                className="w-fit px-8 py-4 bg-white text-purple-900 rounded-xl font-bold uppercase tracking-widest text-xs hover:bg-purple-50 transition-all shadow-lg"
+              >
+                Initiate Consultation
+              </button>
+            </div>
           </div>
 
           <div className="bg-white p-10 rounded-[2.5rem] border border-slate-200 shadow-sm flex flex-col justify-center">
             <h3 className="text-slate-400 font-bold uppercase tracking-widest text-[10px] mb-4">Archive Status</h3>
             <div className="flex items-baseline space-x-3 mb-6">
               <span className="text-6xl font-black text-slate-900 tracking-tighter">{state.history.length}</span>
-              <span className="text-slate-400 text-sm font-semibold uppercase">Total Intelligence Records</span>
+              <span className="text-slate-400 text-sm font-semibold uppercase">Intelligence Records</span>
             </div>
             <div className="w-full bg-slate-100 h-3 rounded-full overflow-hidden">
                <div className="bg-purple-600 h-full transition-all duration-1000" style={{ width: `${Math.min((state.history.length / 15) * 100, 100)}%` }}></div>
@@ -188,7 +193,7 @@ const App: React.FC = () => {
           <textarea
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Describe your current situation or strategic requirement... (AI will automatically analyze and categorize your query)"
+            placeholder="Describe your current situation or strategic requirement..."
             className="w-full h-56 p-8 text-lg text-slate-800 bg-slate-50 rounded-3xl border border-slate-200 focus:ring-4 focus:ring-purple-100 focus:border-purple-500 transition-all outline-none resize-none placeholder:text-slate-300 leading-relaxed"
           />
 
@@ -218,10 +223,24 @@ const App: React.FC = () => {
 
       {state.result && (
         <div id="result-brief" className="space-y-10 animate-in fade-in slide-in-from-bottom-12 duration-700">
-          <div className="bg-slate-900 p-10 rounded-[3rem] text-white flex flex-col md:flex-row md:items-center justify-between gap-8 shadow-2xl relative overflow-hidden">
-            <div className="absolute top-0 right-0 p-8 opacity-10">
-              <svg className="w-32 h-32" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" /></svg>
+          {/* Visual Strategic Visualization */}
+          {state.result.visualData && (
+            <div className="w-full h-80 md:h-96 rounded-[3rem] overflow-hidden shadow-2xl relative border-8 border-white">
+              <img 
+                src={state.result.visualData} 
+                className="w-full h-full object-cover" 
+                alt="AI Generated Strategic Concept"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-12">
+                <div className="text-white">
+                   <p className="text-[10px] font-black uppercase tracking-[0.5em] mb-2 text-purple-300">Visual Strategy Map</p>
+                   <h2 className="serif text-3xl max-w-2xl leading-tight">A Conceptual Representation of Your Path Forward</h2>
+                </div>
+              </div>
             </div>
+          )}
+
+          <div className="bg-slate-900 p-10 rounded-[3rem] text-white flex flex-col md:flex-row md:items-center justify-between gap-8 shadow-2xl relative overflow-hidden">
             <div className="z-10">
               <div className="flex items-center space-x-3 mb-2">
                 <span className="px-3 py-1 bg-purple-600 rounded-full text-[10px] font-black uppercase tracking-widest">Identified Domain</span>
@@ -289,9 +308,6 @@ const App: React.FC = () => {
                    </ul>
                  </div>
                  <div className="p-6 bg-slate-50 rounded-3xl border border-slate-100 relative">
-                   <div className="absolute top-4 right-4 text-slate-200">
-                     <svg className="w-8 h-8" fill="currentColor" viewBox="0 0 24 24"><path d="M14.017 21L14.017 18C14.017 16.8954 13.1216 16 12.017 16H9.017C7.91243 16 7.017 16.8954 7.017 18V21H14.017ZM14.017 21V18C14.017 16.8954 13.1216 16 12.017 16H9.017C7.91243 16 7.017 16.8954 7.017 18V21H14.017Z" /></svg>
-                   </div>
                    <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3">Core Rationale</h4>
                    <p className="text-sm text-slate-600 leading-relaxed italic">"{state.result.grow.strategicInsight}"</p>
                  </div>
@@ -340,8 +356,14 @@ const App: React.FC = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         {state.history.map(item => (
-          <div key={item.id} className="bg-white border border-slate-200 p-8 rounded-[2.5rem] hover:shadow-2xl hover:border-purple-200 transition-all flex flex-col h-full group relative overflow-hidden">
-            <div className="flex-grow z-10">
+          <div key={item.id} className="bg-white border border-slate-200 rounded-[2.5rem] hover:shadow-2xl hover:border-purple-200 transition-all flex flex-col h-full group relative overflow-hidden">
+            {item.result.visualData && (
+               <div className="h-40 overflow-hidden relative">
+                  <img src={item.result.visualData} className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700" alt="Result Concept" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-white via-transparent to-transparent"></div>
+               </div>
+            )}
+            <div className="p-8 flex-grow z-10">
               <div className="flex justify-between items-start mb-6">
                 <span className="text-[9px] font-black text-purple-800 uppercase tracking-widest bg-purple-50 px-4 py-1.5 rounded-full border border-purple-100">
                   {item.result.category}
@@ -356,7 +378,7 @@ const App: React.FC = () => {
               <h3 className="font-bold text-slate-900 text-xl mb-4 line-clamp-2 leading-tight group-hover:text-purple-900 transition-colors">{item.input}</h3>
               <p className="text-sm text-slate-500 line-clamp-3 leading-relaxed mb-8 italic">"{item.result.understand.summary}"</p>
             </div>
-            <div className="flex items-center justify-between pt-8 border-t border-slate-50 z-10">
+            <div className="px-8 pb-8 flex items-center justify-between pt-8 border-t border-slate-50 z-10">
               <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{new Date(item.timestamp).toLocaleDateString()}</span>
               <button 
                 onClick={() => selectHistoryItem(item)}
@@ -532,7 +554,9 @@ const App: React.FC = () => {
           </div>
 
           <div className="mt-8 flex items-center space-x-4 px-3 py-4 bg-slate-50 rounded-3xl border border-slate-100 group">
-             <div className="w-12 h-12 rounded-2xl bg-purple-900 flex items-center justify-center text-white font-black text-sm shadow-xl transform group-hover:rotate-12 transition-transform duration-500 uppercase">SG</div>
+             <div className="w-12 h-12 rounded-2xl overflow-hidden shadow-xl transform group-hover:rotate-12 transition-transform duration-500 border-2 border-purple-900">
+               <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=100" alt="Sayali" className="w-full h-full object-cover" />
+             </div>
              <div>
                <p className="text-xs font-black text-slate-800 uppercase tracking-widest">Sayali Ghadigaonkar</p>
                <p className="text-[10px] font-bold text-slate-400">Strategist Premium</p>
